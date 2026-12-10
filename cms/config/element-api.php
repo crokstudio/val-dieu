@@ -154,7 +154,16 @@ return [
             'one' => true,
             'cache' => false,
             'transformer' => static function(Entry $entry) use ($matrixRowsForSection, $tableRowsForSection): array {
+                // Keep the API compatible while the additive field migration is pending.
+                $historyImage = $entry->getFieldLayout()->getFieldByHandle('communityHistoryImage')
+                    ? $entry->getFieldValue('communityHistoryImage')->one()
+                    : null;
+
                 return [
+                    'historyImage' => $historyImage ? [
+                        'url' => $historyImage->getUrl(),
+                        'alt' => (string)($historyImage->alt ?? ''),
+                    ] : null,
                     'agenda' => [
                         [
                             'day' => 'Lundi',

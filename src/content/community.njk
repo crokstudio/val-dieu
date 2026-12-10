@@ -78,7 +78,7 @@ eleventyComputed:
 
     <div class="section grid-layout">
         <div class="grid-layout-5 grid-layout-tablet-8 grid-layout-desktop-10 grid-layout-wide-12 community--more">
-            <img src="/assets/medias/img/image_Religious.webp" alt="">
+            <img src="{{ (community[currentLocale].historyImage.url or '/assets/medias/img/image_Religious.webp') | escape }}" alt="{{ (community[currentLocale].historyImage.alt or '') | escape }}">
             <div class="community--more-content">
                 <div>
                     <h4>{{ 'CP-oldLifeTitle' | t(currentLocale) }}</h4>

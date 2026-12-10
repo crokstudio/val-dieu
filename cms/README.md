@@ -1,5 +1,50 @@
 # Val-Dieu Headless CMS
 
+## Community history photo
+
+The optional `communityHistoryImage` asset field controls the photo next to
+“La vie à l’époque”. In Community, open **Photo de la communauté**, choose or
+upload one image, then save the Community page. The same photo is used in all
+four language versions after the usual rebuild. Clearing the selection restores
+the original `image_Religious.webp`; it does not delete the asset.
+
+The additive migration `m261210_000000_add_community_history_image` appends one
+optional field/tab to the installation's current Community layout. It preserves
+existing layout identities and does not resave entries, replace content, or
+import the repository's historical project-config YAML. The API and template
+also tolerate a missing field, so the existing photo remains available during
+a staged release.
+
+### Applying this change later, after deployment approval
+
+1. Back up the current database, project configuration and uploaded files again.
+   Never import the development database into production: newer client edits
+   must remain in the live database.
+2. Transfer only the new migration, `ops/apply-community-history-image.php`,
+   and the updated `config/element-api.php` to their corresponding locations.
+   Do not synchronize the local `.env`, `config/project`, uploads or database.
+   The standard static deployment does not transfer these CMS files.
+3. Check that the live project configuration has no pending changes. With the
+   helper at `../ops/apply-community-history-image.php` relative to the Craft
+   root, apply **only this migration** from that root:
+
+   ```sh
+   CRAFT_ALLOW_ADMIN_CHANGES=true php craft exec/exec 'require "../ops/apply-community-history-image.php";' --interactive=0
+   ```
+
+   Adjust the helper path to its actual private location. The environment
+   override is limited to this command. Do not run the old initialization
+   migrations or apply the repository's complete project config.
+4. Compare the pre/post database content and existing layout configuration;
+   only the new field/tab and migration/configuration metadata should change.
+   Build/deploy the frontend, then check image selection, page saving, API,
+   mobile/desktop display and the four languages.
+
+If the frontend must be rolled back, leave the optional field and its stored
+selection intact. The migration deliberately refuses destructive rollback.
+Restore a database snapshot only as an explicit recovery operation: doing so
+would otherwise overwrite edits made after that snapshot.
+
 Craft lives in this `cms/` folder and is only responsible for content editing and API output. The public website remains the Eleventy/Nunjucks/SCSS site in the repo root.
 
 ## What It Provides
